@@ -1,0 +1,59 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: tqdm/tqdm
+- Local repo: /tmp/bugbash_gen-case__tqdm__async-gather-limit__data-handling__ea65a99b_gpt-5.4_sh0gg1zz/repo  (read & edit files here)
+- Docker container: bugbash-34b15b58  (test here, repo mounted at /repo)
+
+## Problem Statement
+### `gather` returns wrong values since recent update
+
+Hi, I just upgraded tqdm to the latest version and I'm seeing really strange behavior when using the async gather functionality.
+
+I have a bunch of async tasks that each return a dictionary with some data, and I'm gathering them all with tqdm's gather wrapper so I can see progress. After the upgrade, the results I get back are completely wrong — instead of getting my actual return values, I'm getting what looks like sequential integers starting from 0.
+
+For example, I have 30 coroutines that each return different computed values, and instead of getting those values back, I get `[0, 1, 2, 3, 4, 5, ...]` up to 29. It's like the actual results are being thrown away and replaced with some kind of counter or position number.
+
+The weird thing is that the progress bar itself seems to work fine — it shows the right count and completes normally. It's just the return value of gather that's messed up.
+
+I'm using this in a data pipeline where I gather results from multiple API calls and then process them downstream. Everything worked perfectly before the upgrade. Now my pipeline is broken because the results are just numbers instead of the actual API responses.
+
+My setup:
+- Python 3.8
+- tqdm latest from pip
+- Linux
+
+I'm wondering if maybe there's some sort of serialization or pickling issue? Or maybe something changed with how asyncio handles task ordering in newer Python versions? I've tried on two different machines and get the same thing.
+
+The basic async iteration (async for) still works fine. It's specifically the gather that's broken.
+
+Would really appreciate a fix — this is blocking our production deployment.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-34b15b58 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__tqdm__async-gather-limit__data-handling__ea65a99b_gpt-5.4_sh0gg1zz/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-34b15b58 bash -c "cd /repo && python3 -m pytest tests/tests_asyncio.py::test_gather -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__tqdm__async-gather-limit__data-handling__ea65a99b_gpt-5.4_sh0gg1zz/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__tqdm__async-gather-limit__data-handling__ea65a99b_gpt-5.4_sh0gg1zz/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-34b15b58 bash -c "cd /repo && python3 -m pytest tests/tests_asyncio.py::test_gather -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__tqdm__async-gather-limit__data-handling__ea65a99b_gpt-5.4_sh0gg1zz/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
