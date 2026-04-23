@@ -129,7 +129,7 @@ class tqdm_asyncio(std_tqdm):
                                                  total=total, **tqdm_kwargs)]
         # Sort by original submission index to preserve input order
         ordered = sorted(res)
-        return [val for val, _idx in ordered]
+        return [val for _idx, val in ordered]
 
 
 def tarange(*args, **kwargs):
